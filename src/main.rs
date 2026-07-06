@@ -14,10 +14,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let xgb: ModelRaw = from_str(&xgb_file_string)?;
     let model = build_model(&xgb)?;
 
-    let rows = vec![
-        vec![5.0,2.0],
-        vec![1.0,2.0]
-        ];
+    let rows = read_csv_rows("./scripts/data.csv")?;
     
     let predict = predict_batch(&model, &rows)?;
     println!("Prediction: {:?}", predict);
@@ -25,4 +22,20 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     Ok(())
 
+}
+
+
+
+fn read_csv_rows(path: &str) -> Result<Vec<Vec<f32>>, Box<dyn Error>> {
+    let mut reader = csv::Reader::from_path(path)?;
+    let mut rows = Vec::<Vec<f32>>::new();
+    for record in reader.records() {
+        let record = record?;
+        let x1 = record[0].parse::<f32>()?;
+        let x2 = record[1].parse::<f32>()?;
+
+        rows.push(vec![x1,x2]); 
+    }
+
+    Ok(rows)
 }

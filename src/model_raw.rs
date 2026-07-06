@@ -35,7 +35,7 @@ pub struct ModelRaw {
 
 #[derive(Deserialize, Debug)]
 pub struct LearnerModelParamRaw {
-    pub base_score: Vec<f32>
+    pub base_score: serde_json::Value,
 }
 
 
@@ -92,5 +92,31 @@ impl TreeRaw {
         self.left_children.len() == self.split_conditions.len() &&
         self.left_children.len() == self.split_indices.len() &&
         self.left_children.len() == self.base_weights.len()
+    }
+}
+
+
+
+pub fn parse_base_score(raw: &LearnerModelParamRaw) -> Result<f32, String> {
+    match &raw.base_score {
+        serde_json::Value::Array(values) => {
+            values[0]
+            .as_f64()
+            .map(|v| v as f32)
+            .ok_or("invalid base_score array".to_string())
+        }
+
+        serde_json::Value::String(s) => {
+            let values: Vec<f32> =
+                serde_json::from_str(s)
+                .map_err(|e|e.to_string())?;
+
+            values
+                .get(0)
+                .copied()
+                .ok_or("empty base_score string array".to_string())
+        }
+
+        _ => Err("unsupported base_score format".to_string())
     }
 }

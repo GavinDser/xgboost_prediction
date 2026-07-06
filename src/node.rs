@@ -1,5 +1,4 @@
-use crate::model_raw::ModelRaw;
-
+use crate::model_raw::{ModelRaw, parse_base_score};
 
 #[derive(Debug)]
 pub enum Node {
@@ -21,7 +20,7 @@ pub struct XGBoostModel {
 }
 
 pub fn build_model(raw: &ModelRaw) -> Result<XGBoostModel, String> {
-    let base_score = raw.learner.learner_model_param.base_score[0];
+    let base_score = parse_base_score(&raw.learner.learner_model_param)?;
     let mut trees: Vec<Vec<Node>> = Vec::new();
 
     for tree in &raw.learner.gradient_booster.model.trees {
@@ -78,4 +77,61 @@ pub fn predict_batch(model: &XGBoostModel, rows: &[Vec<f32>]) -> Result<Vec<f32>
     }
 
     Ok(outputs)
+}
+
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tiny_tree() -> Vec<Node> {
+        vec![
+            Node::Split {
+                feature_index: 0,
+                threshold: 4.0,
+                left_child: 1,
+                right_child: 2,
+            },
+            Node::Leaf { value: -2.25 },
+            Node::Leaf { value: 2.25 },
+        ]
+    }
+
+    #[test]
+    fn predict_tree_goes_right() {
+        let nodes = tiny_tree();
+        let row = vec![5.0, 2.0];
+
+        let pred = predict_tree(&nodes, &row).unwrap();
+
+        assert_eq!(pred, 2.25);
+    }
+
+    #[test]
+    fn predict_tree_goes_left() {
+        let nodes = tiny_tree();
+        let row = vec![1.0, 2.0];
+
+        let pred = predict_tree(&nodes, &row).unwrap();
+
+        assert_eq!(pred, -2.25);
+    }
+
+    #[test]
+    fn predict_batch_two_rows() {
+        let model = XGBoostModel {
+            base_score: 22.0,
+            trees: vec![tiny_tree()],
+        };
+
+        let rows = vec![
+            vec![5.0, 2.0],
+            vec![1.0, 2.0],
+        ];
+
+        let preds = predict_batch(&model, &rows).unwrap();
+
+        assert_eq!(preds, vec![24.25, 19.75]);
+    }
 }
