@@ -1,5 +1,7 @@
 use crate::model_raw::{ModelRaw, parse_base_score};
 
+use rayon::prelude::*;
+
 #[derive(Debug)]
 pub enum Node {
     Split {
@@ -78,6 +80,16 @@ pub fn predict_batch(model: &XGBoostModel, rows: &[Vec<f32>]) -> Result<Vec<f32>
 
     Ok(outputs)
 }
+
+pub fn predict_batch_parallel(model: &XGBoostModel, rows: &[Vec<f32>]) -> Result<Vec<f32>, String> {
+    rows.par_iter()
+    .map(|row| predict_model(model, row))
+    .collect()
+}
+
+
+
+
 
 
 

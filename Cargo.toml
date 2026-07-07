@@ -3,7 +3,15 @@ name = "boost_pred"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+name = "boost_pred"
+crate-type = ["cdylib", "rlib"]
+
+
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 csv = "1"
+rayon = "1"
+pyo3 = { version = "0.29", features = ["extension-module"]}
+

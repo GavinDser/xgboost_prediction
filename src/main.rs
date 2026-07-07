@@ -1,11 +1,9 @@
-mod node;
-mod model_raw;
-
-
 use std::error::Error;
-use crate::{model_raw::ModelRaw, node::{build_model, predict_batch}};
 use std::fs::read_to_string;
 use serde_json::from_str;
+
+use boost_pred::model_raw::ModelRaw;
+use boost_pred::node::{build_model, predict_batch_parallel};
 
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -16,7 +14,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let rows = read_csv_rows("./scripts/data.csv")?;
     
-    let predict = predict_batch(&model, &rows)?;
+    let predict = predict_batch_parallel(&model, &rows)?;
     println!("Prediction: {:?}", predict);
 
 
