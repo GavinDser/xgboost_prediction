@@ -47,3 +47,11 @@ Expected output:
 ```
 [19.75, 24.25]
 ```
+
+## Benchmark
+```
+cargo run --release --bin bench
+```
+The benchmark compares serial batch prediction and Rayon parallel batch prediction on repeated demo rows.
+
+The demo model is very small, so parallel speedup is mainly visible with very large batches.
